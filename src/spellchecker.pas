@@ -158,6 +158,7 @@ type
     procedure SetCheckVisibleOnly(AValue: boolean);
     procedure SetTwoPhaseSuggestions(AValue: boolean);
     function GetWinSupportedLanguages: TStrings;
+    function GetDictionaryLoaded: boolean;
     procedure StartScrollTimer;
     procedure StopScrollTimer;
     procedure OnScrollTimerTick(Sender: TObject);
@@ -243,6 +244,9 @@ type
 
     // BCP-47 language tag, e.g. 'en-US' or 'ru-RU', two-letter codes are allowed
     property Language: string read FLanguage write SetLanguage;
+
+    // True when the dictionary is loaded or the language is supported by Windows
+    property DictionaryLoaded: boolean read GetDictionaryLoaded;
 
     // Enable or disable spell checking
     property Enabled: boolean read FEnabled write SetEnabled default True;
@@ -782,6 +786,8 @@ procedure TSpellChecker.SetLanguage(const AValue: string);
 begin
   if FLanguage = AValue then Exit;
   FLanguage := AValue;
+  FHunDictionaryLoaded := False;
+
   // In the designer the user expects an immediate reaction, so arm the
   // dictionary source as soon as the language is set there. At runtime
   // a language is only useful when a dictionary source exists, and the
@@ -1085,6 +1091,11 @@ begin
   Result := FWinSupportedLanguages;
 end;
 
+function TSpellChecker.GetDictionaryLoaded: boolean;
+begin
+  Result := IsLanguageSupported(FLanguage);
+end;
+
 procedure TSpellChecker.StartScrollTimer;
 begin
   if FScrollTimer = nil then
@@ -1171,6 +1182,8 @@ end;
 
 procedure TSpellChecker.UnloadHunDictionary;
 begin
+  FHunDictionaryLoaded := False;
+
   // If an async load is running, defer the unload until it completes
   if FLoadingDictionary then
   begin
@@ -2209,6 +2222,8 @@ var
 begin
   if csLoading in ComponentState then Exit;
 
+  FHunDictionaryLoaded := False;
+
   // Record that a reload has been requested. If a load is already in progress
   // its completion callback will notice the generation mismatch and reload.
   Inc(FLoadGeneration);
@@ -2291,6 +2306,8 @@ procedure TSpellChecker.StartAsyncDictionaryLoadFromFiles(const AFFFile, DICFile
 begin
   if FLoadingDictionary then Exit; // Guard, should not happen
 
+  FHunDictionaryLoaded := False;
+
   // Clear any cancellation signal left over from an earlier suggestion
   // pass or from a superseded load, so this fresh load is not aborted
   // before it even begins
@@ -2314,6 +2331,8 @@ end;
 procedure TSpellChecker.StartAsyncDictionaryLoadFromStream(AFFStream, DICStream: TStream);
 begin
   if FLoadingDictionary then Exit; // Guard, should not happen
+
+  FHunDictionaryLoaded := False;
 
   // Same as the file based loader: drop any stale cancellation signal
   InterlockedExchange(FCancelRequested, 0);
