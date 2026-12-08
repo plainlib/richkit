@@ -1561,9 +1561,18 @@ begin
 end;
 
 procedure TSpellChecker.ClearErrors;
+var
+  WasInternalChange: boolean;
 begin
-  if Assigned(FSpellChecker) then
-    FSpellChecker.Clear;
+  WasInternalChange := FInternalChange;
+  FInternalChange := True;
+  try
+    if Assigned(FSpellChecker) then
+      FSpellChecker.Clear;
+  finally
+    FInternalChange := WasInternalChange;
+  end;
+
   SetLength(FLastErrors, 0);
 end;
 
