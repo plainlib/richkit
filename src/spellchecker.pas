@@ -1538,7 +1538,7 @@ begin
   // Skip while the component is being loaded from the .lfm file
   if csLoading in ComponentState then Exit;
 
-  if not FEnabled or not Assigned(FRichMemo) or not Assigned(FSpellChecker) then
+  if not FEnabled or not Assigned(FRichMemo) or not Assigned(FSpellChecker) or not FRichMemo.Visible then
     Exit;
 
   // No language means nothing to check against, for any engine
@@ -1883,7 +1883,7 @@ var
   NewCount: integer = 0;
   Now: QWord = 0;
 begin
-  if FDestroying or (FRichMemo = nil) or (FSpellChecker = nil) then
+  if FDestroying or (FRichMemo = nil) or (FSpellChecker = nil) or not FRichMemo.Visible then
     Exit;
 
   // Skip drawing if the memo text changed after the snapshot was taken.
@@ -2022,7 +2022,7 @@ begin
     Exit;
   end;
 
-  if not FEnabled or (FRichMemo = nil) or (FSpellChecker = nil) then
+  if not FEnabled or (FRichMemo = nil) or (FSpellChecker = nil) or not FRichMemo.Visible then
   begin
     if FPendingCheck then
     begin
