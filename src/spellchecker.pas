@@ -40,6 +40,8 @@ uses
 type
   // Event fired after spell check results have been applied to the RichMemo
   TSpellCheckCompleteEvent = procedure(Sender: TObject; ErrorCount: integer) of object;
+  // Event fired when dictionary loading has completed
+  TDictionaryLoadCompleteEvent = procedure(Sender: TObject; Success: boolean) of object;
   // Event fired when context menu is about to be shown (before our automatic handling)
   TSpellContextPopupEvent = procedure(Sender: TObject; MousePos: TPoint; var Handled: boolean) of object;
   // Event fired right after a suggestion from the context menu replaces a word
@@ -67,6 +69,7 @@ type
     FAllowAddToDictionary: boolean;
     FAddToDictionaryCaption: TCaption;
     FOnSpellCheckComplete: TSpellCheckCompleteEvent;
+    FOnDictionaryLoadComplete: TDictionaryLoadCompleteEvent;
     FOnContextPopup: TSpellContextPopupEvent; // optional user hook
     FOnReplace: TSpellReplaceEvent;           // fired after a replacement from the menu
     FEngine: TSpellEngine;
@@ -339,6 +342,9 @@ type
 
     // Called after a check has finished and (if AutoApply) errors are applied
     property OnSpellCheckComplete: TSpellCheckCompleteEvent read FOnSpellCheckComplete write FOnSpellCheckComplete;
+
+    // Called when Hunspell dictionary loading has completed
+    property OnDictionaryLoadComplete: TDictionaryLoadCompleteEvent read FOnDictionaryLoadComplete write FOnDictionaryLoadComplete;
 
     // Called when context menu is about to be shown (before our automatic handler).
     // Set Handled to True to prevent our handling.
@@ -2308,6 +2314,9 @@ begin
     // Start asynchronous download
     StartDictionaryDownload(FLanguage);
   end;
+
+  if not FLoadingDictionary and not FDownloading and Assigned(FOnDictionaryLoadComplete) then
+    FOnDictionaryLoadComplete(Self, False);
 end;
 
 procedure TSpellChecker.StartAsyncDictionaryLoadFromFiles(const AFFFile, DICFile: string);
@@ -2449,6 +2458,8 @@ begin
   begin
     if Assigned(FLocalChecker) then
       FreeAndNil(FLocalChecker);
+    if Assigned(FOnDictionaryLoadComplete) then
+      FOnDictionaryLoadComplete(Self, False);
     Exit;
   end;
 
@@ -2458,6 +2469,9 @@ begin
   FHunSpellChecker := FLocalChecker;
   FLocalChecker := nil;
   FHunDictionaryLoaded := True;
+
+  if Assigned(FOnDictionaryLoadComplete) then
+    FOnDictionaryLoadComplete(Self, True);
 
   if FEnabled and Assigned(FRichMemo) then
     CheckNow;
@@ -3066,10 +3080,33 @@ begin
   end;
 
   // Check if we got both streams without errors
-  if (Length(AStreams) < 2) or (Length(AErrors) < 2) then Exit;
-  if (AErrors[0] <> '') or (AErrors[1] <> '') then Exit;
-  if (AStreams[0] = nil) or (AStreams[1] = nil) then Exit;
-  if (AStreams[0].Size = 0) or (AStreams[1].Size = 0) then Exit;
+  if (Length(AStreams) < 2) or (Length(AErrors) < 2) then
+  begin
+    if Assigned(FOnDictionaryLoadComplete) then
+      FOnDictionaryLoadComplete(Self, False);
+    Exit;
+  end;
+
+  if (AErrors[0] <> '') or (AErrors[1] <> '') then
+  begin
+    if Assigned(FOnDictionaryLoadComplete) then
+      FOnDictionaryLoadComplete(Self, False);
+    Exit;
+  end;
+
+  if (AStreams[0] = nil) or (AStreams[1] = nil) then
+  begin
+    if Assigned(FOnDictionaryLoadComplete) then
+      FOnDictionaryLoadComplete(Self, False);
+    Exit;
+  end;
+
+  if (AStreams[0].Size = 0) or (AStreams[1].Size = 0) then
+  begin
+    if Assigned(FOnDictionaryLoadComplete) then
+      FOnDictionaryLoadComplete(Self, False);
+    Exit;
+  end;
 
   if FDicPath <> '' then
   begin
