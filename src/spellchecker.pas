@@ -367,8 +367,8 @@ function IsPathAbsolute(const Path: string): boolean;
 begin
   {$IFDEF WINDOWS}
   // Absolute if starts with drive letter and separator (e.g. C:\) or UNC (\\)
-  Result := ((Length(Path) >= 3) and (Path[2] = ':') and ((Path[3] = '\') or (Path[3] = '/')))
-            or ((Length(Path) >= 2) and (Path[1] = '\') and (Path[2] = '\'));
+  Result := ((Length(Path) >= 3) and (Path[2] = ':') and ((Path[3] = '\') or (Path[3] = '/'))) or
+    ((Length(Path) >= 2) and (Path[1] = '\') and (Path[2] = '\'));
   {$ELSE}
   Result := (Length(Path) > 0) and (Path[1] = '/');
   {$ENDIF}
@@ -784,7 +784,15 @@ end;
 
 procedure TSpellChecker.SetLanguage(const AValue: string);
 begin
-  if FLanguage = AValue then Exit;
+  if FLanguage = AValue then
+  begin
+    // Retry dictionary loading when the same language is assigned again
+    if FEnabled and (FEngine = seHunspell) and FDictionaryConfigured and (FLanguage <> '') and not
+      FHunDictionaryLoaded and not FLoadingDictionary and not FDownloading and not (csLoading in ComponentState) then
+      LoadHunDictionaryForLanguage;
+    Exit;
+  end;
+
   FLanguage := AValue;
   FHunDictionaryLoaded := False;
 
@@ -1939,7 +1947,7 @@ function TSpellChecker.GetVisibleTextRange(out AStart, AEnd: integer): boolean;
   {$IFDEF WINDOWS}
 var
   PtTopLeft, PtBottomRight: TPoint;
-  P1, P2: Longint;
+  P1, P2: longint;
   {$ELSE}
 var
   P1, P2: integer;
@@ -2187,7 +2195,7 @@ begin
   begin
     {$IFDEF WINDOWS}
     // Word is a UTF-8 AnsiString, AddWordToDictionary expects UTF-16
-    WinSpellChecker.AddWordToDictionary(UTF8Decode(Word), FLanguage);
+    WinSpellChecker.AddWordToDictionary(UTF8Decode(word), FLanguage);
     {$ENDIF}
   end;
 
