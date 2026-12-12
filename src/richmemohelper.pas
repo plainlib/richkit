@@ -184,7 +184,7 @@ uses
   ControlsHelper;
 
   {%Region -fold Windows helpers}
-  {$IFDEF WINDOWS}
+{$IFDEF WINDOWS}
 
 const
   SCROLLBAR_FIX_TIMER_ID = 1;
@@ -193,25 +193,20 @@ const
   tomSuspend = -9999995;
   tomResume = -9999994;
 
-procedure RichMemoScrollbarFixTimer(
-  Wnd: HWND;
-  uMsg: UINT;
-  idEvent: UINT_PTR;
-  dwTime: DWORD); stdcall;
+procedure RichMemoScrollbarFixTimer(Wnd: HWND; uMsg: UINT; idEvent: UINT_PTR; dwTime: DWORD); stdcall;
 var
   ParentPanel: TWinControl;
   Rect: TRect;
   CursorPos: TPoint;
-  ScrollbarSize: Integer;
-  OverScrollbar: Boolean;
-  Dragging: Boolean;
-  LeftDown: Boolean;
-  NeedComposited: Boolean;
-  CurrentComposited: Boolean;
+  ScrollbarSize: integer;
+  OverScrollbar: boolean;
+  Dragging: boolean;
+  LeftDown: boolean;
+  NeedComposited: boolean;
+  CurrentComposited: boolean;
   ExStyle: LONG_PTR;
 begin
-  ParentPanel := TWinControl(Pointer(GetProp(
-    Wnd, 'ScrollFixParentPanel')));
+  ParentPanel := TWinControl(Pointer(GetProp(Wnd, 'ScrollFixParentPanel')));
 
   if not Assigned(ParentPanel) then Exit;
   if not ParentPanel.HandleAllocated then Exit;
@@ -228,10 +223,8 @@ begin
   ScrollbarSize := GetSystemMetrics(SM_CXVSCROLL);
 
   if (GetWindowLongPtr(Wnd, GWL_STYLE) and WS_VSCROLL) <> 0 then
-    if (CursorPos.X >= Rect.Right - ScrollbarSize) and
-       (CursorPos.X < Rect.Right) and
-       (CursorPos.Y >= Rect.Top) and
-       (CursorPos.Y < Rect.Bottom) then
+    if (CursorPos.X >= Rect.Right - ScrollbarSize) and (CursorPos.X < Rect.Right) and (CursorPos.Y >= Rect.Top) and
+      (CursorPos.Y < Rect.Bottom) then
       OverScrollbar := True;
 
   // Check if cursor is over horizontal scrollbar
@@ -240,10 +233,8 @@ begin
     ScrollbarSize := GetSystemMetrics(SM_CYHSCROLL);
 
     if (GetWindowLongPtr(Wnd, GWL_STYLE) and WS_HSCROLL) <> 0 then
-      if (CursorPos.Y >= Rect.Bottom - ScrollbarSize) and
-         (CursorPos.Y < Rect.Bottom) and
-         (CursorPos.X >= Rect.Left) and
-         (CursorPos.X < Rect.Right) then
+      if (CursorPos.Y >= Rect.Bottom - ScrollbarSize) and (CursorPos.Y < Rect.Bottom) and (CursorPos.X >= Rect.Left) and
+        (CursorPos.X < Rect.Right) then
         OverScrollbar := True;
   end;
 
@@ -279,10 +270,10 @@ begin
     ParentPanel.SetComposited(NeedComposited);
 end;
 
-  {$ENDIF}
-  {%EndRegion}
+{$ENDIF}
+{%EndRegion}
 
-  {%Region -fold Snapshot types}
+{%Region -fold Snapshot types}
 
 type
   TSnapshotKind = (skNone, skText, skRtf);
@@ -754,6 +745,8 @@ begin
       SetCaretState(Memo, S.SelStart, S.SelLength);
       {$ENDIF}
     end;
+    else
+      ;
   end;
 end;
 
@@ -790,6 +783,8 @@ begin
       SetCaretState(Memo, S.SelStart, S.SelLength);
       {$ENDIF}
     end;
+    else
+      ;
   end;
 end;
 
@@ -947,6 +942,8 @@ begin
         RedoSnap.Rtf := Self.Rtf;
         GetCaretState(Self, RedoSnap.SelStart, RedoSnap.SelLength);
       end;
+      else
+        ;
     end;
     SetLength(T.RedoStack, Length(T.RedoStack) + 1);
     T.RedoStack[High(T.RedoStack)] := RedoSnap;
@@ -1006,6 +1003,8 @@ begin
         UndoSnap.Rtf := Self.Rtf;
         GetCaretState(Self, UndoSnap.SelStart, UndoSnap.SelLength);
       end;
+      else
+        ;
     end;
     SetLength(T.UndoStack, Length(T.UndoStack) + 1);
     T.UndoStack[High(T.UndoStack)] := UndoSnap;
@@ -1085,10 +1084,10 @@ var
   RichEditOle: IUnknown;
   Doc: IDispatch;
   DispID: TDispID;
-  Params: array[0..0] of OleVariant;
+  Params: array[0..0] of olevariant;
   DispParams: TDispParams;
-  NameWide: WideString;
-  NamePtr: PWideChar;
+  NameWide: widestring;
+  NamePtr: pwidechar;
 {$ENDIF}
 var
   T: TRichMemoUndoTracker;
@@ -1105,7 +1104,7 @@ begin
   end;
   {$IFDEF WINDOWS}
   RichEditOle := nil;
-  DispParams:=Default(TDispParams);
+  DispParams := Default(TDispParams);
   {$HINTS OFF}
   if SendMessage(Self.Handle, EM_GETOLEINTERFACE, 0, LPARAM(@RichEditOle)) = 0 then Exit;
   {$HINTS ON}
@@ -1113,7 +1112,7 @@ begin
   if Failed(RichEditOle.QueryInterface(IDispatch, Doc)) then Exit;
 
   NameWide := 'Undo';
-  NamePtr := PWideChar(NameWide);
+  NamePtr := pwidechar(NameWide);
   if Failed(Doc.GetIDsOfNames(GUID_NULL, @NamePtr, 1, LOCALE_SYSTEM_DEFAULT, @DispID)) then
     Exit;
 
@@ -1134,17 +1133,17 @@ var
   RichEditOle: IUnknown;
   Doc: IDispatch;
   DispID: TDispID;
-  Params: array[0..0] of OleVariant;
+  Params: array[0..0] of olevariant;
   DispParams: TDispParams;
-  NameWide: WideString;
-  NamePtr: PWideChar;
+  NameWide: widestring;
+  NamePtr: pwidechar;
 {$ENDIF}
 var
   T: TRichMemoUndoTracker;
 begin
   {$IFDEF WINDOWS}
   RichEditOle := nil;
-  DispParams:=Default(TDispParams);
+  DispParams := Default(TDispParams);
   {$HINTS OFF}
   if SendMessage(Self.Handle, EM_GETOLEINTERFACE, 0, LPARAM(@RichEditOle)) = 0 then Exit;
   {$HINTS ON}
@@ -1152,7 +1151,7 @@ begin
   if Failed(RichEditOle.QueryInterface(IDispatch, Doc)) then Exit;
 
   NameWide := 'Undo';
-  NamePtr := PWideChar(NameWide);
+  NamePtr := pwidechar(NameWide);
   if Failed(Doc.GetIDsOfNames(GUID_NULL, @NamePtr, 1, LOCALE_SYSTEM_DEFAULT, @DispID)) then
     Exit;
 
@@ -1284,6 +1283,8 @@ begin
       LastX := P.X;
       LastY := P.Y;
     end;
+    else
+      ;
   end;
 
   // Let LCL and the widgetset do their normal work first: the caret
@@ -1303,7 +1304,11 @@ begin
           Memo.MemoTokenAtPos(SavedPos, ExtraChars);
         3:
           Memo.SelectParagraphAt(SavedPos);
+        else
+          ;
       end;
+    else
+      ;
   end;
 end;
 
@@ -1614,7 +1619,7 @@ begin
   // Check for plain text or, on Windows, unicode text
   if Clipboard.HasFormat(CF_TEXT)
   {$IFDEF WINDOWS}
-  or Clipboard.HasFormat(CF_UNICODETEXT)
+    or Clipboard.HasFormat(CF_UNICODETEXT)
   {$ENDIF}
   then
   begin
@@ -1784,9 +1789,7 @@ begin
             end;
           end
           else if cmd = '\ql' then
-          begin
-            // Left alignment is default, ignore
-          end
+          // Left alignment is default, ignore
           else if (cmd = '\b') or (cmd = '\i') or (cmd = '\ul') or (cmd = '\strike') or (cmd = '\sub') or
             (cmd = '\super') or (cmd = '\caps') then
           begin
@@ -1830,35 +1833,34 @@ type
   TParaFormat2 = record
     cbSize: UINT;
     dwMask: DWORD;
-    wNumbering: WORD;
-    wEffects: WORD;
-    dxStartIndent: Longint;
-    dxRightIndent: Longint;
-    dxOffset: Longint;
-    wAlignment: WORD;
-    cTabCount: Smallint;
-    rgxTabs: array[0..31] of Longint;
-    dySpaceBefore: Longint;
-    dySpaceAfter: Longint;
-    dyLineSpacing: Longint;
-    sStyle: Smallint;
-    bLineSpacingRule: Byte;
-    bOutlineLevel: Byte;
-    wShadingWeight: WORD;
-    wShadingStyle: WORD;
-    wNumberingStart: WORD;
-    wNumberingStyle: WORD;
-    wNumberingTab: WORD;
-    wBorderSpace: WORD;
-    wBorderWidth: WORD;
-    wBorders: WORD;
+    wNumbering: word;
+    wEffects: word;
+    dxStartIndent: longint;
+    dxRightIndent: longint;
+    dxOffset: longint;
+    wAlignment: word;
+    cTabCount: smallint;
+    rgxTabs: array[0..31] of longint;
+    dySpaceBefore: longint;
+    dySpaceAfter: longint;
+    dyLineSpacing: longint;
+    sStyle: smallint;
+    bLineSpacingRule: byte;
+    bOutlineLevel: byte;
+    wShadingWeight: word;
+    wShadingStyle: word;
+    wNumberingStart: word;
+    wNumberingStyle: word;
+    wNumberingTab: word;
+    wBorderSpace: word;
+    wBorderWidth: word;
+    wBorders: word;
   end;
 
   TCharRange = record
-    cpMin: Longint;
-    cpMax: Longint;
+    cpMin: longint;
+    cpMax: longint;
   end;
-
 const
   EM_EXSETSEL = WM_USER + 55;
   EM_SETPARAFORMAT = WM_USER + 71;
@@ -1867,20 +1869,18 @@ const
 
   PFM_RTLPARA = $00010000;
   PFE_RTLPARA = $00000001;
-
 var
   PF: TParaFormat2;
   CR: TCharRange;
-  SavedSelStart: Integer;
-  SavedSelLength: Integer;
+  SavedSelStart: integer;
+  SavedSelLength: integer;
   ScrollPos: TPoint;
-  DesiredRTL: Boolean;
+  DesiredRTL: boolean;
 {$ENDIF}
 begin
   {$IFDEF WINDOWS}
 
-  DesiredRTL := Self.BidiMode in
-    [bdRightToLeft, bdRightToLeftReadingOnly];
+  DesiredRTL := Self.BidiMode in [bdRightToLeft, bdRightToLeftReadingOnly];
 
   // Save current selection.
   SavedSelStart := Self.SelStart;
@@ -2013,7 +2013,7 @@ var
   ParaFormat2: TParaFormat2;
   TextMetric: TTextMetric;
   Bmp: Graphics.TBitmap;
-  LineHeightTwips: LongInt;
+  LineHeightTwips: longint;
   DC: HDC;
 {$ELSE}
 var
@@ -2179,6 +2179,8 @@ begin
       while (LeftIdx > 1) and (Value[LeftIdx - 1] = Ch) do Dec(LeftIdx);
       while (RightIdx <= LenText) and (Value[RightIdx] = Ch) do Inc(RightIdx);
     end;
+    else
+      ;
   end;
 
   Self.SelStart := LeftIdx - 1;
@@ -2191,122 +2193,122 @@ type
   TParaFormat2 = record
     cbSize: UINT;
     dwMask: DWORD;
-    wNumbering: WORD;
-    wEffects: WORD;
-    dxStartIndent: Longint;
-    dxRightIndent: Longint;
-    dxOffset: Longint;
-    wAlignment: WORD;
-    cTabCount: Smallint;
-    rgxTabs: array[0..31] of Longint;
-    dySpaceBefore: Longint;
-    dySpaceAfter: Longint;
-    dyLineSpacing: Longint;
-    sStyle: Smallint;
-    bLineSpacingRule: Byte;
-    bOutlineLevel: Byte;
-    wShadingWeight: WORD;
-    wShadingStyle: WORD;
-    wNumberingStart: WORD;
-    wNumberingStyle: WORD;
-    wNumberingTab: WORD;
-    wBorderSpace: WORD;
-    wBorderWidth: WORD;
-    wBorders: WORD;
+    wNumbering: word;
+    wEffects: word;
+    dxStartIndent: longint;
+    dxRightIndent: longint;
+    dxOffset: longint;
+    wAlignment: word;
+    cTabCount: smallint;
+    rgxTabs: array[0..31] of longint;
+    dySpaceBefore: longint;
+    dySpaceAfter: longint;
+    dyLineSpacing: longint;
+    sStyle: smallint;
+    bLineSpacingRule: byte;
+    bOutlineLevel: byte;
+    wShadingWeight: word;
+    wShadingStyle: word;
+    wNumberingStart: word;
+    wNumberingStyle: word;
+    wNumberingTab: word;
+    wBorderSpace: word;
+    wBorderWidth: word;
+    wBorders: word;
   end;
 
   TCharRange = record
-    cpMin: Longint;
-    cpMax: Longint;
+    cpMin: longint;
+    cpMax: longint;
   end;
-
 const
   EM_EXSETSEL = WM_USER + 55;
   EM_SETPARAFORMAT = WM_USER + 71;
   EM_GETSCROLLPOS = WM_USER + 221;
   EM_SETSCROLLPOS = WM_USER + 222;
   PFM_STARTINDENT = $00000001;
-
 var
   PF: TParaFormat2;
   CR: TCharRange;
-  SavedSelStart: Integer;
-  SavedSelLength: Integer;
+  SavedSelStart: integer;
+  SavedSelLength: integer;
   ScrollPos: TPoint;
-  IndentTwips: Integer;
+  IndentTwips: integer;
   DC: HDC;
 {$ENDIF}
 begin
   {$IFDEF WINDOWS}
+  if not Visible then
+    Exit;
   SuspendUndo;
   try
-  if AIndentPixels < 0 then
-    AIndentPixels := 0;
+    if AIndentPixels < 0 then
+      AIndentPixels := 0;
 
-  // Convert pixels to twips using screen DPI.
-  DC := GetDC(0);
-  try
-    IndentTwips := MulDiv(AIndentPixels, 1440, GetDeviceCaps(DC, LOGPIXELSX));
-  finally
-    ReleaseDC(0, DC);
-  end;
+    // Convert pixels to twips using screen DPI.
+    DC := GetDC(0);
+    try
+      IndentTwips := MulDiv(AIndentPixels, 1440, GetDeviceCaps(DC, LOGPIXELSX));
+    finally
+      ReleaseDC(0, DC);
+    end;
 
-  // Save current selection.
-  SavedSelStart := Self.SelStart;
-  SavedSelLength := Self.SelLength;
+    // Save current selection.
+    SavedSelStart := Self.SelStart;
+    SavedSelLength := Self.SelLength;
 
-  // Save scroll position.
-  ScrollPos := Default(TPoint);
-  {$HINTS OFF}
-  SendMessage(Handle, EM_GETSCROLLPOS, 0, LPARAM(@ScrollPos));
-  {$HINTS ON}
-
-  PF := Default(TParaFormat2);
-  PF.cbSize := SizeOf(PF);
-  PF.dwMask := PFM_STARTINDENT;
-  PF.dxStartIndent := IndentTwips;
-
-  // Prevent repainting while changing the selection and paragraph format.
-  {$HINTS OFF}
-  SendMessage(Handle, WM_SETREDRAW, WPARAM(False), 0);
-  {$HINTS ON}
-
-  try
-    // Select the entire document.
-    CR.cpMin := 0;
-    CR.cpMax := Self.GetTextLen;
-
+    // Save scroll position.
+    ScrollPos := Default(TPoint);
     {$HINTS OFF}
-    SendMessage(Handle, EM_EXSETSEL, 0, LPARAM(@CR));
+    SendMessage(Handle, EM_GETSCROLLPOS, 0, LPARAM(@ScrollPos));
     {$HINTS ON}
 
-    // Apply left indent to all paragraphs.
+    PF := Default(TParaFormat2);
+    PF.cbSize := SizeOf(PF);
+    PF.dwMask := PFM_STARTINDENT;
+    PF.dxStartIndent := IndentTwips;
+
+    // Prevent repainting while changing the selection and paragraph format.
     {$HINTS OFF}
-    SendMessage(Handle, EM_SETPARAFORMAT, 0, LPARAM(@PF));
+    SendMessage(Handle, WM_SETREDRAW, WPARAM(False), 0);
     {$HINTS ON}
 
-    // Restore original selection.
-    CR.cpMin := SavedSelStart;
-    CR.cpMax := SavedSelStart + SavedSelLength;
+    try
+      // Select the entire document.
+      CR.cpMin := 0;
+      CR.cpMax := Self.GetTextLen;
 
-    {$HINTS OFF}
-    SendMessage(Handle, EM_EXSETSEL, 0, LPARAM(@CR));
+      {$HINTS OFF}
+      SendMessage(Handle, EM_EXSETSEL, 0, LPARAM(@CR));
+      {$HINTS ON}
 
-    // Restore scroll position.
-    SendMessage(Handle, EM_SETSCROLLPOS, 0, LPARAM(@ScrollPos));
+      // Apply left indent to all paragraphs.
+      {$HINTS OFF}
+      SendMessage(Handle, EM_SETPARAFORMAT, 0, LPARAM(@PF));
+      {$HINTS ON}
 
-    // Re-enable repainting.
-    SendMessage(Handle, WM_SETREDRAW, WPARAM(True), 0);
-    {$HINTS ON}
-  finally
-    // Make sure redraw is always enabled.
-    {$HINTS OFF}
-    SendMessage(Handle, WM_SETREDRAW, WPARAM(True), 0);
-    {$HINTS ON}
-  end;
+      // Restore original selection.
+      CR.cpMin := SavedSelStart;
+      CR.cpMax := SavedSelStart + SavedSelLength;
 
-  // Let Windows repaint normally without forcing immediate redraw.
-  InvalidateRect(Handle, nil, False);
+      {$HINTS OFF}
+      SendMessage(Handle, EM_EXSETSEL, 0, LPARAM(@CR));
+
+      // Restore scroll position.
+      SendMessage(Handle, EM_SETSCROLLPOS, 0, LPARAM(@ScrollPos));
+
+      // Re-enable repainting.
+      SendMessage(Handle, WM_SETREDRAW, WPARAM(True), 0);
+      {$HINTS ON}
+    finally
+      // Make sure redraw is always enabled.
+      {$HINTS OFF}
+      SendMessage(Handle, WM_SETREDRAW, WPARAM(True), 0);
+      {$HINTS ON}
+    end;
+
+    // Let Windows repaint normally without forcing immediate redraw.
+    InvalidateRect(Handle, nil, False);
   finally
     ResumeUndo;
   end;
@@ -2355,8 +2357,7 @@ begin
   SetTimer(
     TWinControl(Self).Handle,
     SCROLLBAR_FIX_TIMER_ID,
-    SCROLLBAR_FIX_INTERVAL,
-    @RichMemoScrollbarFixTimer);
+    SCROLLBAR_FIX_INTERVAL, @RichMemoScrollbarFixTimer);
   {$ENDIF}
 end;
 
