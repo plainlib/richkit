@@ -298,7 +298,7 @@ begin
   ARichMemo.SetRangeParams(
     AOffset,
     ALength,
-    [tmm_Styles, tmm_Color],
+    [tmm_Color],
     '',
     0,
     AColor,
@@ -858,7 +858,7 @@ begin
         FRichMemo.SetRangeParams(
           AOffset,
           ALength,
-          [tmm_Styles, tmm_Color],
+          [tmm_Color],
           '',
           0,
           clWindowText,
@@ -1399,7 +1399,7 @@ begin
         FRichMemo.SetRangeParams(
           AError^.Offset,
           ANewLength,
-          [tmm_Styles, tmm_Color],
+          [tmm_Color],
           '',
           0,
           clWindowText,
