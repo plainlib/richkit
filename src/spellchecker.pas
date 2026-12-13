@@ -241,15 +241,15 @@ type
 
     // Unload Hunspell dictionary (clears checker and underlines if engine is Hunspell)
     procedure UnloadHunDictionary;
+
+    // True when the dictionary is loaded or the language is supported by Windows
+    property DictionaryLoaded: boolean read GetDictionaryLoaded;
   published
     // The RichMemo to be checked
     property RichMemo: TRichMemo read FRichMemo write SetRichMemo;
 
     // BCP-47 language tag, e.g. 'en-US' or 'ru-RU', two-letter codes are allowed
     property Language: string read FLanguage write SetLanguage;
-
-    // True when the dictionary is loaded or the language is supported by Windows
-    property DictionaryLoaded: boolean read GetDictionaryLoaded;
 
     // Enable or disable spell checking
     property Enabled: boolean read FEnabled write SetEnabled default True;
