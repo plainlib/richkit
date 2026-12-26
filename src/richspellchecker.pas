@@ -577,17 +577,17 @@ procedure ClearSpellErrors(ARichMemo: TRichMemo);
 var
   OldSelStart, OldSelLength: integer;
   cf: CHARFORMAT2W;
-  cr: CHARRANGE;
   scrollPos: TPoint;
 {$ENDIF}
 begin
-  {$IFDEF WINDOWS}
   if not Assigned(ARichMemo) then
     Exit;
 
-  // Save caret and scroll positions
+  {$IFDEF WINDOWS}
+  // Save selection and scroll position
   OldSelStart := ARichMemo.SelStart;
   OldSelLength := ARichMemo.SelLength;
+
   {$HINTS OFF}
   SendMessage(ARichMemo.Handle, EM_GETSCROLLPOS, 0, LPARAM(PtrInt(@scrollPos)));
   {$HINTS ON}
@@ -596,12 +596,6 @@ begin
   try
     SendMessage(ARichMemo.Handle, WM_SETREDRAW, 0, 0);
     try
-      cr.cpMin := 0;
-      cr.cpMax := Length(ARichMemo.Text);
-      {$HINTS OFF}
-      SendMessage(ARichMemo.Handle, EM_EXSETSEL, 0, LPARAM(PtrInt(@cr)));
-      {$HINTS ON}
-
       cf := Default(CHARFORMAT2W);
       cf.cbSize := SizeOf(cf);
       cf.dwMask := CFM_UNDERLINE or CFM_UNDERLINETYPE or CFM_UNDERLINECOLOR;
@@ -609,15 +603,19 @@ begin
       cf.bUnderlineType := CFU_UNDERLINENONE;
       cf.bUnderlineColor := 0;
 
+      // Clear spell underlines without modifying text colors
       {$HINTS OFF}
-      SendMessage(ARichMemo.Handle, EM_SETCHARFORMAT, SCF_SELECTION, LPARAM(PtrInt(@cf)));
+      SendMessage(ARichMemo.Handle, EM_SETCHARFORMAT, $0004, LPARAM(PtrInt(@cf)));
       {$HINTS ON}
     finally
+      // Restore selection and scroll position
       ARichMemo.SelStart := OldSelStart;
       ARichMemo.SelLength := OldSelLength;
+
       {$HINTS OFF}
       SendMessage(ARichMemo.Handle, EM_SETSCROLLPOS, 0, LPARAM(PtrInt(@scrollPos)));
       {$HINTS ON}
+
       SendMessage(ARichMemo.Handle, WM_SETREDRAW, 1, 0);
       ARichMemo.Invalidate;
     end;
@@ -625,15 +623,10 @@ begin
     ARichMemo.ResumeUndo;
   end;
   {$ELSE}
-  if not Assigned(ARichMemo) then
-    Exit;
   if Length(ARichMemo.Text) = 0 then
     Exit;
 
-  // RemoveAllTagsNative owns batching (GtkBeginBatch/GtkEndBatch), undo
-  // suspension and selection restore on GTK, so no additional wrapping
-  // is needed here. Lines.BeginUpdate still collapses the widget level
-  // layout pass into a single one.
+  // RemoveAllTagsNative handles GTK batching, undo suspension and selection restoration
   ARichMemo.Lines.BeginUpdate;
   try
     RemoveAllTagsNative(ARichMemo);
