@@ -119,14 +119,14 @@ procedure DrawSpellErrors(ARichMemo: TRichMemo; const AErrors: TSpellErrorArray)
 implementation
 
 {$IFDEF WINDOWS}
-  uses Windows, LCLType, ComObj, Variants;
+uses Windows, LCLType, ComObj, Variants;
 {$ENDIF}
-{$IFDEF LCLGTK2}
+  {$IFDEF LCLGTK2}
   uses gtk2;
-{$ENDIF}
-{$IFDEF LCLGTK3}
+  {$ENDIF}
+  {$IFDEF LCLGTK3}
   uses gtk3, gdk3, glib2;
-{$ENDIF}
+  {$ENDIF}
 
 {$IFDEF WINDOWS}
 
@@ -150,67 +150,66 @@ const
 
 type
   CHARRANGE = record
-    cpMin: Longint;
-    cpMax: Longint;
+    cpMin: longint;
+    cpMax: longint;
   end;
 
   CHARFORMAT2W = record
     cbSize: UINT;
     dwMask: DWORD;
     dwEffects: DWORD;
-    yHeight: Longint;
-    yOffset: Longint;
+    yHeight: longint;
+    yOffset: longint;
     crTextColor: COLORREF;
-    bCharSet: Byte;
-    bPitchAndFamily: Byte;
-    szFaceName: array[0..31] of WideChar;
-    wWeight: Word;
-    sSpacing: Smallint;
+    bCharSet: byte;
+    bPitchAndFamily: byte;
+    szFaceName: array[0..31] of widechar;
+    wWeight: word;
+    sSpacing: smallint;
     crBackColor: COLORREF;
     lcid: LCID;
     dwReserved: DWORD;
-    sStyle: Smallint;
-    wKerning: Word;
-    bUnderlineType: Byte;
-    bAnimation: Byte;
-    bRevAuthor: Byte;
-    bUnderlineColor: Byte;
+    sStyle: smallint;
+    wKerning: word;
+    bUnderlineType: byte;
+    bAnimation: byte;
+    bRevAuthor: byte;
+    bUnderlineColor: byte;
   end;
 
-  // Windows 8 and later use a different set of underline color indices
-  // in RichEdit (red is 0x06 instead of 0x05)
-  function UsesNewUnderlineColorLayout: boolean;
-  begin
-    Result := (Win32MajorVersion > 6) or
-              ((Win32MajorVersion = 6) and (Win32MinorVersion >= 2));
-  end;
+// Windows 8 and later use a different set of underline color indices
+// in RichEdit (red is 0x06 instead of 0x05)
+function UsesNewUnderlineColorLayout: boolean;
+begin
+  Result := (Win32MajorVersion > 6) or ((Win32MajorVersion = 6) and (Win32MinorVersion >= 2));
+end;
 
-  function MapColorToWinUnderline(AColor: TColor): Byte;
-  const
-    // Windows underline color indices (user may adjust these)
-    UNDERLINE_COLOR_BLACK   = 0;
-    UNDERLINE_COLOR_BLUE    = 1;
-    UNDERLINE_COLOR_GREEN   = 3;
-    UNDERLINE_COLOR_FUCHSIA = 4;
-  var
-    RedIndex: Byte;
-  begin
-    if UsesNewUnderlineColorLayout then
-      RedIndex := 6  // Windows 8 and later
-    else
-      RedIndex := 5; // Windows XP, Vista, 7 and RichEdit 4.1
+function MapColorToWinUnderline(AColor: TColor): byte;
+const
+  // Windows underline color indices (user may adjust these)
+  UNDERLINE_COLOR_BLACK = 0;
+  UNDERLINE_COLOR_BLUE = 1;
+  UNDERLINE_COLOR_GREEN = 3;
+  UNDERLINE_COLOR_FUCHSIA = 4;
+var
+  RedIndex: byte;
+begin
+  if UsesNewUnderlineColorLayout then
+    RedIndex := 6  // Windows 8 and later
+  else
+    RedIndex := 5; // Windows XP, Vista, 7 and RichEdit 4.1
 
-    case AColor of
-      clBlack:   Result := UNDERLINE_COLOR_BLACK;
-      clBlue:    Result := UNDERLINE_COLOR_BLUE;
-      clGreen:   Result := UNDERLINE_COLOR_GREEN;
-      clFuchsia: Result := UNDERLINE_COLOR_FUCHSIA;
-      clRed:     Result := RedIndex;
+  case AColor of
+    clBlack: Result := UNDERLINE_COLOR_BLACK;
+    clBlue: Result := UNDERLINE_COLOR_BLUE;
+    clGreen: Result := UNDERLINE_COLOR_GREEN;
+    clFuchsia: Result := UNDERLINE_COLOR_FUCHSIA;
+    clRed: Result := RedIndex;
     else
       // Fallback to red for any unlisted color
       Result := RedIndex;
-    end;
   end;
+end;
 {$ENDIF}
 
 {%Region -fold Standalone methods}
@@ -285,11 +284,10 @@ begin
 
   cf := Default(CHARFORMAT2W);
   cf.cbSize := SizeOf(cf);
-  cf.dwMask := CFM_UNDERLINE or CFM_UNDERLINETYPE or CFM_UNDERLINECOLOR or CFM_COLOR;
+  cf.dwMask := CFM_UNDERLINE or CFM_UNDERLINETYPE or CFM_UNDERLINECOLOR;
   cf.dwEffects := CFE_UNDERLINE;
   cf.bUnderlineType := CFU_UNDERLINEWAVE;
   cf.bUnderlineColor := MapColorToWinUnderline(AColor);
-  cf.crTextColor := GetSysColor(COLOR_WINDOWTEXT);
 
   {$HINTS OFF}
   SendMessage(ARichMemo.Handle, EM_SETCHARFORMAT, SCF_SELECTION, LPARAM(PtrInt(@cf)));
@@ -606,11 +604,10 @@ begin
 
       cf := Default(CHARFORMAT2W);
       cf.cbSize := SizeOf(cf);
-      cf.dwMask := CFM_UNDERLINE or CFM_UNDERLINETYPE or CFM_UNDERLINECOLOR or CFM_COLOR;
+      cf.dwMask := CFM_UNDERLINE or CFM_UNDERLINETYPE or CFM_UNDERLINECOLOR;
       cf.dwEffects := 0;
       cf.bUnderlineType := CFU_UNDERLINENONE;
       cf.bUnderlineColor := 0;
-      cf.crTextColor := GetSysColor(COLOR_WINDOWTEXT);
 
       {$HINTS OFF}
       SendMessage(ARichMemo.Handle, EM_SETCHARFORMAT, SCF_SELECTION, LPARAM(PtrInt(@cf)));
@@ -826,11 +823,10 @@ begin
 
     cf := Default(CHARFORMAT2W);
     cf.cbSize := SizeOf(cf);
-    cf.dwMask := CFM_UNDERLINE or CFM_UNDERLINETYPE or CFM_UNDERLINECOLOR or CFM_COLOR;
+    cf.dwMask := CFM_UNDERLINE or CFM_UNDERLINETYPE or CFM_UNDERLINECOLOR;
     cf.dwEffects := 0;
     cf.bUnderlineType := CFU_UNDERLINENONE;
     cf.bUnderlineColor := 0;
-    cf.crTextColor := GetSysColor(COLOR_WINDOWTEXT);
 
     {$HINTS OFF}
     SendMessage(FRichMemo.Handle, EM_SETCHARFORMAT, SCF_SELECTION, LPARAM(PtrInt(@cf)));
@@ -918,14 +914,11 @@ begin
   Pt.X := X;
   Pt.Y := Y;
 
-  Result := SendMessage(
-    FRichMemo.Handle,
-    EM_CHARFROMPOS,
-    0,
+  Result := SendMessage(FRichMemo.Handle, EM_CHARFROMPOS, 0,
     {$HINTS OFF}
     LPARAM(PtrInt(@Pt))
     {$HINTS ON}
-  );
+    );
 
   if Result < 0 then
     Result := -1;
@@ -1358,11 +1351,10 @@ begin
     // Clear underline only for the selected range
     cf := Default(CHARFORMAT2W);
     cf.cbSize := SizeOf(cf);
-    cf.dwMask := CFM_UNDERLINE or CFM_UNDERLINETYPE or CFM_UNDERLINECOLOR or CFM_COLOR;
+    cf.dwMask := CFM_UNDERLINE or CFM_UNDERLINETYPE or CFM_UNDERLINECOLOR;
     cf.dwEffects := 0;
     cf.bUnderlineType := CFU_UNDERLINENONE;
     cf.bUnderlineColor := 0;
-    cf.crTextColor := GetSysColor(COLOR_WINDOWTEXT);
 
     {$HINTS OFF}
     SendMessage(FRichMemo.Handle, EM_SETCHARFORMAT, SCF_SELECTION, LPARAM(PtrInt(@cf)));
